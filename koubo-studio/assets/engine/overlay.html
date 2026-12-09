@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>koubo overlay</title>
+<style>
+:root{--sub-bg:rgba(20,48,74,.93);--sub-key:#F2C14E;}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+html,body{margin:0;padding:0;background:transparent;overflow:hidden;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:transparent;}
+#subs{position:absolute;left:96px;right:96px;top:1150px;transform:translateY(-50%);text-align:center;line-height:1.5;}
+#subs .line{display:inline-block;background:var(--sub-bg);color:#fff;font-size:46px;font-weight:700;
+  padding:10px 26px;border-radius:14px;margin:4px 6px;max-width:860px;}
+#subs b{color:var(--sub-key);}
+.mk{position:absolute;right:64px;bottom:140px;background:rgba(20,48,74,.85);color:#fff;font-size:26px;
+  padding:12px 24px;border-radius:999px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="stage"><div id="subs"></div></div>
+<script>
+const stage = document.getElementById('stage');
+const subs = document.getElementById('subs');
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+window.showOverlay = function (cfg) {
+  cfg = cfg || {};
+  subs.style.top = (cfg.y || 1150) + 'px';
+  const lines = (cfg.lines || []).filter(s => String(s).trim());
+  subs.innerHTML = lines.map(l =>
+    '<div class="line">' + esc(l).replace(/\*([^*]+)\*/g, '<b>$1</b>') + '</div>'
+  ).join('');
+  let mk = stage.querySelector('.mk');
+  if (cfg.mark) {
+    if (!mk) { mk = document.createElement('div'); mk.className = 'mk'; stage.appendChild(mk); }
+    mk.textContent = cfg.mark;
+    mk.style.display = 'block';
+  } else if (mk) { mk.style.display = 'none'; }
+  return true;
+};
+window.__ready = true;
+</script>
+</body>
+</html>

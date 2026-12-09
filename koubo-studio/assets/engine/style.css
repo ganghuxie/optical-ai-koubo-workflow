@@ -1,0 +1,100 @@
+/* style.css — 口播成片工坊 · 眼镜门店专业风（1080×1920）
+   色板：暖白底 / 墨蓝主 / 专业青 / 琥珀强调
+   分区：顶栏 84 · 标题 190 · 内容 560-1060 · 字幕 1150 · 圆窗 (785,1440) r178 */
+
+:root{
+  --bg:#F7F5F1;
+  --card:#FFFFFF;
+  --ink:#14304A;
+  --ink2:#5C6E7E;
+  --teal:#1F7A78;
+  --gold:#BE8A2E;
+  --sand:#EFE9DC;
+  --line:#E4DED2;
+  --sub-bg:rgba(20,48,74,.93);
+  --sub-key:#F2C14E;
+}
+
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;}
+body{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;color:var(--ink);}
+
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);}
+
+/* ---------- 通用外壳 ---------- */
+.topbar{position:absolute;top:84px;left:96px;right:96px;display:flex;justify-content:space-between;align-items:center;}
+.pill{background:var(--ink);color:#fff;font-size:30px;font-weight:600;padding:14px 30px;border-radius:999px;letter-spacing:1px;white-space:nowrap;}
+.pg{font-size:30px;font-weight:700;color:#AEB8C0;letter-spacing:2px;}
+
+.head{position:absolute;top:190px;left:96px;width:888px;}
+.head h1{font-size:96px;line-height:1.18;font-weight:800;margin:0;letter-spacing:-1px;}
+.head h1 span{display:block;white-space:nowrap;}
+.head h1 .hl{color:var(--teal);}
+.head h1 .ul{display:inline-block;background:linear-gradient(transparent 64%, rgba(190,138,46,.38) 64%);}
+.head .sub{margin-top:30px;font-size:38px;line-height:1.5;color:var(--ink2);}
+.hero .head{top:430px;}
+.hero .head .sub{margin-top:44px;}
+
+.rule{width:150px;height:12px;background:var(--gold);border-radius:6px;margin-top:52px;}
+
+/* ---------- 内容区（死线 1060） ---------- */
+.content{position:absolute;top:560px;left:96px;width:888px;height:500px;display:flex;flex-direction:column;}
+
+.items{flex:1;display:flex;flex-direction:column;gap:18px;}
+.item{flex:1;min-height:0;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:0 34px;display:flex;gap:28px;align-items:center;}
+.num{width:88px;height:88px;border-radius:50%;background:var(--sand);color:var(--ink);font-size:40px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
+.item .tx{min-width:0;}
+.item h3{font-size:48px;margin:0 0 8px;font-weight:700;line-height:1.25;}
+.item p{font-size:31px;color:var(--ink2);margin:0;line-height:1.4;}
+
+.vs{flex:1;display:flex;gap:22px;align-items:stretch;}
+.vs .card{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:44px 34px;display:flex;flex-direction:column;justify-content:center;}
+.vs .tag{font-size:30px;font-weight:700;color:#9AA5AE;letter-spacing:3px;margin-bottom:20px;}
+.vs .card.hi{border-color:var(--teal);background:#F1F6F5;}
+.vs .card.hi .tag{color:var(--teal);}
+.vs h4{font-size:54px;margin:0 0 18px;font-weight:800;line-height:1.24;}
+.vs p{font-size:30px;color:var(--ink2);margin:0;line-height:1.5;}
+.vs .mid{width:52px;display:flex;align-items:center;justify-content:center;font-size:42px;color:#C3BAA6;}
+
+.rx{flex:1;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:0 38px;display:flex;flex-direction:column;}
+.rx .row{flex:1;display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--line);}
+.rx .row:last-of-type{border-bottom:none;}
+.rx .k{font-size:34px;color:var(--ink2);}
+.rx .v{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;}
+.rx .v s{text-decoration:none;color:#9AA6AE;font-size:34px;font-weight:400;margin-right:12px;}
+.rx .v b{color:var(--gold);}
+.rx .note{font-size:25px;color:#A89F8E;text-align:right;padding:0 0 16px;}
+
+.flow{flex:1;display:flex;gap:14px;align-items:stretch;}
+.flow .step{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:34px 26px;display:flex;flex-direction:column;justify-content:center;}
+.flow .step .n{font-size:30px;font-weight:800;color:var(--teal);letter-spacing:2px;margin-bottom:14px;}
+.flow .step h4{font-size:44px;margin:0 0 12px;font-weight:800;line-height:1.25;}
+.flow .step p{font-size:28px;color:var(--ink2);margin:0;line-height:1.45;}
+.flow .arw{width:36px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#C3BAA6;}
+
+.quote{position:absolute;top:400px;left:96px;width:888px;font-size:112px;line-height:1.28;font-weight:800;letter-spacing:-2px;}
+.quote span{display:block;white-space:nowrap;}
+.quote .u{display:inline-block;background:linear-gradient(transparent 66%, rgba(190,138,46,.42) 66%);}
+.quote .hl{color:var(--teal);}
+
+/* ---------- 圆窗（动效幕叠口播） ---------- */
+.cam{position:absolute;left:785px;top:1440px;width:356px;height:356px;border-radius:50%;transform:translate(-50%,-50%);
+  overflow:hidden;border:7px solid #fff;box-shadow:0 8px 30px rgba(20,48,74,.12);background:#CFC8B9;}
+.cam video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:auto;}
+
+/* ---------- 字幕层 ---------- */
+#subs{position:absolute;left:96px;right:96px;top:1150px;transform:translateY(-50%);text-align:center;line-height:1.5;z-index:9;}
+#subs.low{top:1560px;}
+#subs .line{display:inline-block;background:var(--sub-bg);color:#fff;font-size:46px;font-weight:700;
+  padding:10px 26px;border-radius:14px;margin:4px 6px;max-width:860px;}
+#subs b{color:var(--sub-key);}
+
+/* ---------- 角标 ---------- */
+.mark{position:absolute;right:64px;bottom:140px;background:rgba(20,48,74,.85);color:#fff;font-size:26px;
+  padding:12px 24px;border-radius:999px;letter-spacing:1px;z-index:9;}
+
+/* 四卡时降密度，保证不越过内容区死线 1060 */
+.items.dense{gap:14px;}
+.items.dense .num{width:74px;height:74px;font-size:34px;}
+.items.dense .item h3{font-size:42px;margin-bottom:4px;}
+.items.dense .item p{font-size:27px;line-height:1.35;}
