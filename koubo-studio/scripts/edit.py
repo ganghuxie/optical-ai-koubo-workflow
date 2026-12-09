@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 from align import detect_runs, global_map, read_wav, rms_series, split_cues
+from cover import cover_title, render_cover
 
 FPS = 30
 WIDTH, HEIGHT = 1080, 1920
@@ -177,6 +178,8 @@ def main():
     parser.add_argument("--broll", required=True, type=Path)
     parser.add_argument("--matches", type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--cover-title", help="覆盖自动封面标题")
+    parser.add_argument("--cover-time", type=float, help="口播源视频的截帧秒数")
     parser.add_argument("--font", default="Microsoft YaHei" if os.name == "nt" else "Noto Sans CJK SC")
     args = parser.parse_args()
     ffmpeg = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
@@ -196,11 +199,17 @@ def main():
     segments = script_segments(args.script)
     if not segments:
         parser.error("脚本为空。请提供与口播一致的 UTF-8 逐字稿。")
+    title = cover_title(segments, args.cover_title)
+    if args.cover_time is not None and not 0 <= args.cover_time < total:
+        parser.error("封面截帧时间必须在口播视频时长内。")
     clips = {
         path.name: probe(ffprobe, path)[0] for path in folder.iterdir()
         if path.is_file() and path.suffix.lower() in VIDEO_TYPES
     }
     matches = read_matches(args.matches, segments, clips)
+    cover = output.with_name(f"{output.stem}.cover.jpg")
+    if any(cover.resolve() == source.resolve() for source in (args.script, args.matches) if source):
+        parser.error("封面输出路径与输入文件冲突。")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="koubo-", dir=output.parent) as temp:
         work = Path(temp)
@@ -215,18 +224,27 @@ def main():
         starts, times = global_map(segments, runs)
         cuts = plan_cutaways(segments, starts, times, total, clips, matches)
         subtitle_file(work / "captions.ass", segments, starts, times, args.font)
+        staged_cover = work / "cover.jpg"
+        cover_frame = render_cover(
+            ffmpeg, work, talk, total, title, args.cover_time, args.font, staged_cover,
+        )
         staged = work / "render.mp4"
         render(ffmpeg, work, talk, folder, cuts, staged, total)
         rendered_duration, rendered_audio = probe(ffprobe, staged)
         if not rendered_audio or abs(rendered_duration - total) > 0.25:
             raise ValueError("自检失败：成片音轨缺失或成片时长与口播差异超过 0.25 秒。")
-        manifest = {"duration": rendered_duration, "segments": segments, "cutaways": cuts}
+        manifest = {
+            "duration": rendered_duration, "segments": segments, "cutaways": cuts,
+            "cover": {"file": cover.name, "title": title, "source_time": cover_frame},
+        }
         report = output.with_suffix(".json")
         (work / "report.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         staged.replace(output)
+        staged_cover.replace(cover)
         (work / "report.json").replace(report)
     print(f"成片：{output} | {rendered_duration:.2f} 秒 | 插入空镜 {len(cuts)} 段")
+    print(f"封面：{cover} | {title}")
     if not cuts:
         print("这一版未插入空镜。可检查空镜文件名、语句匹配或素材时长。")
 
