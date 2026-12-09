@@ -42,11 +42,8 @@ def split_title(title):
 
 
 def cover_title(segments, override):
-    if override is not None:
-        title = " ".join(override.split())
-        if not title or not split_title(title):
-            raise ValueError("封面标题需能排成两行以内（每行约十个汉字）。")
-        return title
+    if override and override.strip():
+        return override.strip()
 
     clean = [line.strip(" 。！!；;") for line in segments]
     greetings = ("大家好", "哈喽", "欢迎", "点赞", "关注我", "评论区", "我是")
@@ -61,6 +58,32 @@ def cover_title(segments, override):
             if text_width(phrase) >= 10 and split_title(phrase):
                 return phrase
     return "选镜配镜指南"
+
+
+def layout_title(title):
+    text = " ".join(title.split())
+    lines = split_title(text)
+    if not lines:
+        line_limit = max(24, (text_width(text) + 3) // 4 + 1)
+        row = ""
+        width = 0
+        for char in text:
+            units = text_width(char)
+            if width + units > line_limit and char not in "，。？！、：；）》】,.?!:;":
+                break_at = max(row.rfind(mark) for mark in "，、；：,;: ")
+                if break_at >= len(row) * 0.65:
+                    lines.append(row[:break_at + 1].strip())
+                    row = row[break_at + 1:].lstrip()
+                    width = text_width(row)
+                else:
+                    lines.append(row.strip())
+                    row, width = "", 0
+            row += char
+            width += units
+        if row.strip():
+            lines.append(row.strip())
+    size = min(86, 1720 // max(map(text_width, lines)), 225 // len(lines))
+    return lines, max(1, size)
 
 
 def command(ffmpeg, talk, moment):
@@ -90,15 +113,16 @@ def choose_frame(ffmpeg, talk, duration):
 
 
 def title_overlay(path, title, font):
-    lines = split_title(title)
-    first_y = 1355 if len(lines) == 1 else 1300
+    lines, size = layout_title(title)
+    step = size + 18
+    first_y = 1398 - ((len(lines) - 1) * step + size) // 2
     table = (
         f"[Script Info]\nScriptType: v4.00+\nPlayResX: {WIDTH}\nPlayResY: {HEIGHT}\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
         "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Cover,{font},86,&H00FFFFFF,&H00FFFFFF,&H00172132,&H00000000,"
+        f"Style: Cover,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00172132,&H00000000,"
         "-1,0,0,0,100,100,1,0,1,0,0,7,0,0,0,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
@@ -107,7 +131,7 @@ def title_overlay(path, title, font):
         color = "" if i == 0 else r"\1c&HFFF0C1&"
         table += (
             "Dialogue: 0,0:00:00.00,0:00:01.00,Cover,,0,0,0,,"
-            f"{{\\pos(80,{first_y + i * 104}){color}}}{text}\n"
+            f"{{\\pos(80,{first_y + i * step}){color}}}{text}\n"
         )
     path.write_text(table, encoding="utf-8-sig")
 
