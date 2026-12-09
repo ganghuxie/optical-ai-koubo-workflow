@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.zip
